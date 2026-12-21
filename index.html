@@ -392,12 +392,11 @@ const COLORS=[
   {n:'rosa',  a:'#ffb3d9',b:'#f0529c',c:'#7d1a4d',g:'♥'},
   {n:'silver',a:'#ffffff',b:'#c4cbe0',c:'#5b6385',g:'✦'}
 ];
-// T=rör, C=rörlängd, K=färger (alltid fler än rör), h=extra set i handen
-const LEVELS=[
-  {T:3,C:4,K:4,h:3,a:3.6},{T:4,C:4,K:5,h:4,a:3.2},{T:4,C:5,K:6,h:5,a:3.0},
-  {T:5,C:5,K:6,h:5,a:2.7},{T:5,C:6,K:7,h:6,a:2.5},{T:5,C:7,K:7,h:6,a:2.3},{T:6,C:6,K:8,h:6,a:2.1}
-];
-const cfgFor=n=>{const L=LEVELS[Math.min(n-1,LEVELS.length-1)];return{T:L.T,C:L.C,K:L.K,h:L.h,B:5,rule:'back',aim:L.a}};
+// 50 nivåer, jämn trappa: [T rör, C rörlängd, K färger (alltid fler än rör), h extra set i handen]
+// Först fler rör, sedan fler färger, sedan längre rör. Siktet blir snabbare linjärt (3.8 → 2.2 s).
+const LADDER=[[3,3,4,4],[3,3,4,6],[3,4,4,4],[3,4,4,6],[3,4,5,4],[3,4,5,5],[3,5,4,5],[3,5,4,6],[3,5,5,5],[3,5,5,6],[3,6,4,5],[3,6,5,5],[4,3,5,6],[4,4,5,6],[4,4,5,5],[4,5,5,5],[4,5,5,6],[4,6,5,5],[4,3,6,6],[4,4,6,5],[4,4,6,6],[4,5,6,5],[4,5,6,6],[4,7,5,5],[4,7,5,6],[5,3,6,6],[5,4,6,5],[5,4,6,6],[5,5,6,5],[5,5,6,6],[5,3,7,6],[5,4,7,5],[5,4,7,6],[5,5,7,5],[5,5,7,6],[5,7,6,6],[6,3,8,6],[6,4,7,6],[6,5,7,5],[6,5,7,6],[6,4,8,5],[6,6,7,5],[6,6,7,6],[6,4,8,6],[6,5,8,5],[6,5,8,6],[6,7,7,6],[6,6,8,5],[6,6,8,6],[6,7,8,6]];
+const NLEV=LADDER.length;
+const cfgFor=n=>{const i=Math.max(0,Math.min(n-1,NLEV-1));const [T,C,K,h]=LADDER[i];return{T,C,K,h,B:5,rule:'back',aim:+(3.8-1.6*i/(NLEV-1)).toFixed(2)}};
 
 // ---------- Tillstånd ----------
 const $=s=>document.querySelector(s);
@@ -904,7 +903,7 @@ function onMarble(e){
 
 // ---------- HUD / flöde ----------
 function updHud(){
-  $('#lvl').textContent=(G.custom?t('custom'):t('level')+G.level)+(G.verified?'':' ⚠');$('#lvl').title=G.verified?'':t('unproven');
+  $('#lvl').textContent=(G.custom?t('custom'):t('level')+G.level+(G.level<=NLEV?'/'+NLEV:''))+(G.verified?'':' ⚠');$('#lvl').title=G.verified?'':t('unproven');
   $('#sets').textContent=`${G.cleared}/${G.total}`;
   $('#moves').textContent=G.moves;
   $('#best').textContent=G.bestChain||0;
