@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--seo-->
+<style>
+:root{--ink:#e9ecff;--mute:#8b92bd}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;min-height:100%;background:radial-gradient(1100px 700px at 50% -10%,#222a52,#0a0c17 70%);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:440px;margin:0 auto;padding:10px 10px 24px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.stats{display:flex;gap:10px;align-items:baseline}
+.stats b{font-size:17px}.stats small{display:block;color:var(--mute);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+#lvl{font-weight:700;font-size:17px;white-space:nowrap}
+.btns{display:flex;gap:4px}.btns button{padding:7px 8px}
+button{font:inherit;color:var(--ink);background:#1c2142;border:1px solid #2f3768;border-radius:10px;padding:7px 11px;font-size:13px;cursor:pointer}
+button:active{transform:scale(.96)}button:disabled{opacity:.35}
+button.pri{background:#3d63f0;border-color:#6d8bff}
+#stage{position:relative}
+#fx{position:absolute;left:0;top:0;pointer-events:none;z-index:90}
+#heat{position:absolute;inset:0;border-radius:18px;pointer-events:none;z-index:70;box-shadow:inset 0 0 calc(var(--heat,0)*70px) calc(var(--heat,0)*10px) hsl(var(--hue,220) 100% 60%/.6);transition:box-shadow .5s}
+#chainBadge small{display:block;font-size:.5em;letter-spacing:.3em;margin-top:2px}
+#modes{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+.pill{padding:5px 12px;border-radius:999px;font-size:12px;color:var(--mute)}.pill.on{background:#3d63f0;border-color:#6d8bff;color:#fff}
+#board{position:relative;margin:0 auto;overflow:hidden;transition:transform .4s;border-radius:18px;background:linear-gradient(#12162c,#0d1022);border:1px solid #232a55;touch-action:manipulation}
+ #board.tilt{transform:translateY(calc(var(--lift,0)*-1px)) perspective(900px) rotateX(13deg);transform-origin:50% 100%;box-shadow:0 30px 40px -20px #000a}
+#sight{position:absolute;left:0;top:0;width:40px;height:40px;color:#ff5d73;filter:drop-shadow(0 0 6px #ff5d73);pointer-events:none;z-index:50}
+#beam{position:absolute;width:2px;background:linear-gradient(#ffd0d8,#ff5d73);transform-origin:50% 0;pointer-events:none;z-index:49;border-radius:2px;box-shadow:0 0 6px #ff5d7388}
+#pivot{position:absolute;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c9ced9 40%,#4b536b);box-shadow:0 2px 4px #000a;z-index:51;pointer-events:none}
+.tube.aim{border-color:#ff8fa0;box-shadow:inset 0 0 14px #00000066,0 0 16px #ff5d7355}
+.marble.hinted{z-index:70;filter:brightness(1.35) drop-shadow(0 0 9px #fff);outline:3px solid #7dffb0;outline-offset:2px;border-radius:50%}
+.tube.hint{border-color:#7dffb0;box-shadow:inset 0 0 14px #00000066,0 0 18px #7dffb0aa}
+.tube.bump{animation:bump .3s}@keyframes bump{30%{transform:translateY(5px)}60%{transform:translateY(-2px)}}
+.track{fill:none;stroke:#1a2040;stroke-width:12;stroke-linejoin:round}
+.trackdash{fill:none;stroke:#3a4590;stroke-width:2;stroke-dasharray:3 9;stroke-linejoin:round;animation:belt 1.2s linear infinite}
+@keyframes belt{to{stroke-dashoffset:-12}}
+.tube{position:absolute;border:2px solid #3b4585;background:linear-gradient(90deg,#ffffff0f,#ffffff03 50%,#ffffff0a);box-shadow:inset 0 0 14px #00000066;transition:box-shadow .2s,border-color .2s}
+.tube.hit{border-color:#9db4ff;box-shadow:inset 0 0 14px #00000066,0 0 18px #6d8bff88}
+.tube.flash{border-color:#fff;box-shadow:0 0 30px #fff,inset 0 0 24px #fff8}
+.slot{position:absolute;border-radius:50%;border:1.5px dashed #2f3768;background:#0b0e1d}
+.lane{cursor:pointer;position:absolute;border-radius:999px;background:#ffffff08;border:1px solid #ffffff0d}
+.lbl{position:absolute;font-size:10px;letter-spacing:.1em;color:var(--mute);font-weight:600}
+.lbl.warn{color:#ff9a6a}
+.lbl.cnt{font-size:11px}
+.marble{position:absolute;left:0;top:0;border-radius:50%;display:grid;place-items:center;box-shadow:inset -3px -5px 9px #0000006b,0 3px 8px #0000008a;transition:transform .22s cubic-bezier(.3,.8,.3,1.1),opacity .2s;will-change:transform}
+.marble i{font-style:normal;color:#fff;opacity:.5;text-shadow:0 1px 0 #0004;transform:translateY(1px)}
+.marble.front{cursor:pointer}
+.marble.front:hover{filter:brightness(1.15)}
+.marble.tobench{outline:2px dashed #ff9a6a;outline-offset:2px}
+.marble.fly{z-index:60;transition:none}
+.marble.pop{animation:pop .42s ease-in forwards}
+@keyframes pop{0%{filter:brightness(1)}40%{filter:brightness(2.2) saturate(.4);scale:1.25}100%{scale:0;opacity:0}}
+.marble.shake{animation:shake .3s}
+@keyframes shake{25%{margin-left:-4px}75%{margin-left:4px}}
+.hint{position:absolute;width:7px;height:7px;border-radius:50%;box-shadow:0 0 6px currentColor}
+#chainBadge{position:absolute;left:0;right:0;top:46%;text-align:center;font-weight:800;letter-spacing:.02em;color:#fff;text-shadow:0 0 18px #6d8bff,0 2px 0 #0008;opacity:0;pointer-events:none;z-index:70}
+#chainBadge.on{animation:badge 1s ease-out}
+@keyframes badge{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.15)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-14px)}}
+#warn{position:absolute;left:4px;right:4px;top:-39px;z-index:90;display:flex;align-items:center;gap:8px;background:#2a1220f2;border:1px solid #ff6b8a;border-radius:12px;padding:4px 8px 4px 12px;font-size:12.5px;line-height:1.2;box-shadow:0 6px 20px #0008}
+#warn[hidden]{display:none}
+#warn span{flex:1}
+#warn button{padding:6px 10px;white-space:nowrap}
+#overlay{position:absolute;inset:0;background:#080a14d9;display:grid;place-items:center;z-index:80}
+#overlay[hidden]{display:none}
+.card{text-align:center;padding:20px 22px;max-width:280px}
+.card h2{margin:0 0 6px;font-size:26px}.card p{color:#b8bee6;margin:0 0 14px;font-size:14px;line-height:1.4}
+.row{display:flex;gap:8px;justify-content:center}
+details{margin-top:10px;color:#b4bae0;font-size:13px;line-height:1.5}
+summary{cursor:pointer;color:var(--ink);font-weight:600}
+details p{margin:6px 0}
+.ctl{display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:10px;margin:8px 0}.ctl b{color:#fff;margin-left:6px}.ctl input{width:100%;accent-color:#6d8bff}
+details+details{margin-top:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<!--noscript-->
+<div id="app">
+<header>
+  <div class="stats">
+    <div><span id="lvl">Nivå 1</span></div>
+    <div><b id="sets">0/0</b><small data-i="sets">Set</small></div>
+    <div><b id="moves">0</b><small data-i="moves">Drag</small></div>
+    <div><b id="best">0</b><small data-i="chain">Kedja</small></div>
+  </div>
+  <div class="btns"><button id="hint" data-ti="t_hint">💡</button><button id="undo" data-ti="t_undo">↶</button><button id="restart" data-ti="t_restart">⟲</button><button id="newl" data-ti="t_new" data-i="new">Ny</button><button id="snd" data-ti="t_snd">🔊</button></div>
+</header>
+<div id="modes"><button id="mAim" class="pill on">🎯 <span data-i="aim">Sikte</span></button><button id="mAuto" class="pill">Auto</button><button id="m3d" class="pill on">3D</button><button id="mLang" class="pill" data-ti="t_lang">EN</button></div>
+<div id="stage"><div id="board"></div></div>
+<details><summary data-i="how">Så funkar det</summary>
+<div id="help"></div></details>
+<details id="cust"><summary data-i="cust">Egen bana</summary>
+<div class="ctl"><label><span data-i="c_tubes">Rör</span> <b id="vT"></b></label><input id="sT" type="range" min="3" max="6" value="4"></div>
+<div class="ctl"><label><span data-i="c_len">Längd på rören</span> <b id="vC"></b></label><input id="sC" type="range" min="3" max="7" value="5"></div>
+<div class="ctl"><label><span data-i="c_col">Färger</span> <b id="vK"></b></label><input id="sK" type="range" min="4" max="8" value="6"></div>
+<div class="ctl"><label><span data-i="c_speed">Siktets fart</span> <b id="vA"></b></label><input id="sA" type="range" min="1" max="5" value="3"></div>
+<p data-i="c_note"></p>
+<button id="playCustom" class="pri" data-i="c_play">Spela egen bana</button></details>
+</div>
+<script>
