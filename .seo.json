@@ -1,0 +1,22 @@
+{
+  "name": "Kulkedja",
+  "description": "A marble puzzle built on chain reactions: fire a marble into a tube whose back marble matches and watch the one it pushes out keep the chain going. Free, in your browser.",
+  "tagline": "A marble chain-reaction puzzle",
+  "url": "https://marcusmedina.github.io/kulkedja/",
+  "languages": [
+    "en",
+    "sv"
+  ],
+  "schema_type": "WebApplication",
+  "category": "GameApplication",
+  "emoji": "🔮",
+  "bg": "#0A0C17",
+  "fg": "#E9ECFF",
+  "keywords": [
+    "marble puzzle",
+    "chain reaction",
+    "kulkedja",
+    "browser game",
+    "puzzle game"
+  ]
+}
